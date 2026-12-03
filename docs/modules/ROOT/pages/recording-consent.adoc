@@ -68,7 +68,7 @@ Before your audio goes into a training run, we delete your audio and your name o
 After that point, we delete your name or pseudonym and any audio we have not published; published audio and released or licensed models stay.
 We cannot delete copies that others made of published audio or models.
 For questions about your data, or to ask privately for its deletion, email privacy@hominux.com.
-We keep your audio until you ask us to delete it or the project ends.
+We keep your audio until you ask us to delete it or the project ends; audio already published stays public.
 We keep the record of your agreement for as long as your Recordings, or models trained on them, are in use under it.
 
 == 7. Credit
