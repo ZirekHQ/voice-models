@@ -67,7 +67,8 @@ We keep your audio, your name or pseudonym, your language and the date you agree
 Your opening issue is public: anyone can see your GitHub account, language, credit choice and the date you agreed.
 Only the maintainers can see your stored audio.
 Audio stays in a private Drive folder until it goes into a training run; once a voice is published, the audio it was trained on may be published too under CC BY-NC 4.0.
-To have your data deleted, comment on your opening issue.
+To have the data we hold deleted, comment on your opening issue.
+We cannot delete copies that others made of published audio or models.
 Do not add contact details.
 [Add the controller's contact and retention period once a contact address exists, see voice-models#5.]
 
