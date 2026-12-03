@@ -64,9 +64,11 @@ Once a model is released, your voice stays in it.
 
 A voice identifies you.
 We keep your audio, your name or pseudonym, your language and the date you agreed.
-Only the maintainers can see your stored audio, name or pseudonym, language and the date you agreed.
+Your opening issue is public: anyone can see your GitHub account, language, credit choice and the date you agreed.
+Only the maintainers can see your stored audio.
 Audio stays in a private Drive folder until it goes into a training run; once a voice is published, the audio it was trained on may be published too under CC BY-NC 4.0.
-To have your data deleted, open an {repo}/issues[issue] that names only the pseudonym or credit you gave, never your real name or contact details.
+To have your data deleted, comment on your opening issue.
+Do not add contact details.
 [Add the controller's contact and retention period once a contact address exists, see voice-models#5.]
 
 == 7. Credit
