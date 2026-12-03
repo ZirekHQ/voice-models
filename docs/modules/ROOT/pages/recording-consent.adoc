@@ -17,7 +17,7 @@ Recording is always your choice and you can stop at any time.
 
 * Your recordings are shared publicly for *non-commercial* use, with credit to the project (and to you, if you want).
 * A *business* can use your voice commercially only by making a written agreement with Zirek. We publish every such agreement.
-* Money from those agreements pays for the project: [recording, checking, hosting and training costs. Ali to confirm].
+* Money from those agreements pays for the project: recording, checking, hosting and training costs.
 * A voice that has been published cannot be taken back. You can have your recordings removed before training starts.
 
 == What you give us
@@ -27,7 +27,7 @@ The script text you read is not part of Recordings. It remains under CC0 1.0.
 
 == 1. Public licence (non-commercial)
 
-You license your Recordings to everyone under https://creativecommons.org/licenses/by-nc/4.0/[Creative Commons Attribution-NonCommercial 4.0] (CC BY-NC 4.0).
+When we publish your Recordings, or a model trained on them, you license them to everyone under https://creativecommons.org/licenses/by-nc/4.0/[Creative Commons Attribution-NonCommercial 4.0] (CC BY-NC 4.0).
 Anyone may use, copy, train on and share them for non-commercial purposes if they give credit to the Zirek project.
 Whether a use is non-commercial depends on its purpose, not on who the user is or whether the app is free.
 For example, a free screen reader, a school lesson or academic research is non-commercial, while an app that uses the voice to promote or sell a paid service is not.
@@ -42,11 +42,12 @@ We will only do this under a written agreement that:
 * forbids using the voice to imitate you or anyone else without permission,
 * is added to the public list of agreements in the {repo}[voice-models repository].
 
-[Ali to decide: are volunteers allowed to say "non-commercial only, no business licence"? Simplest is one rule for everyone, because trained models mix many speakers. If you allow opt-outs, that speaker's voice is left out of any commercially licensed model.]
+We license your Recordings to a business only after the point where you can no longer withdraw them (section 5).
+This applies to every volunteer, because trained models mix many speakers: you cannot record for non-commercial use only.
 
 == 3. Where the money goes
 
-[Ali to confirm before use.] Money Zirek receives under section 2 is used for the project: paying for recording and checking work, hosting and training.
+Money Zirek receives under section 2 is used for the project: paying for recording and checking work, hosting and training.
 We publish a short yearly summary of income and spending.
 
 == 4. Published voices
@@ -64,7 +65,7 @@ Once a model is released, your voice stays in it.
 A voice identifies you.
 We keep your audio, your name or pseudonym, your language and the date you agreed.
 Only the maintainers can see your stored audio, name or pseudonym, language and the date you agreed.
-Audio stays in that private Drive folder until it goes into a training run; once a voice is published, the audio it was trained on may be published too under CC BY-NC 4.0.
+Audio stays in a private Drive folder until it goes into a training run; once a voice is published, the audio it was trained on may be published too under CC BY-NC 4.0.
 To have your data deleted, open an {repo}/issues[issue] that names only the pseudonym or credit you gave, never your real name or contact details.
 [Add the controller's contact and retention period once a contact address exists, see voice-models#5.]
 
@@ -82,7 +83,7 @@ If you are not comfortable with that risk, do not record.
 
 == 9. Your promises
 
-* You are at least 18 years old, or a parent or guardian has agreed in writing.
+* You are at least 18 years old.
 * The voice is yours, and you read only the text we give you.
 * You are not under any contract that stops you from agreeing to this.
 

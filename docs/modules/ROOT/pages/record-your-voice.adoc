@@ -8,10 +8,9 @@ Kurmanji comes first because that is where the project started, but Sorani, Zaza
 The voices are used by blind people with NVDA, often at two to three times normal speed, so every sound has to stay clear.
 Consistency matters more than expressiveness.
 
-Anyone who speaks the language natively can volunteer.
+Anyone aged 18 or over who speaks the language natively can volunteer.
 To start, open an issue on the {repo}/issues[voice-models repository] saying which language you speak.
 GitHub issues are public, so post only your language, the consent line and your credit choice, never contact details or recordings; the consent does not cover what you write in an issue.
-If you prefer not to use a public issue, contact a maintainer through the https://github.com/ZirekHQ[organization page].
 We reply with access to the upload folder and help setting up your recording app.
 Start with batch 1: it is useful on its own, and you can continue from there.
 
@@ -22,7 +21,7 @@ For a language that has no script yet, we prepare one with you.
 == Recording terms
 
 Read the xref:recording-consent.adoc[recording consent] before you record.
-In short: your recordings are shared for non-commercial use, a business can use them only under a written agreement with Zirek, and a published voice cannot be recalled.
+In short: your recordings are shared for non-commercial use, commercial use needs a written agreement with Zirek, and a published voice cannot be recalled.
 Confirm your agreement in your opening issue with the line "I agree to the recording consent v1.0", and say whether the voice should credit you by name, by pseudonym or not at all.
 
 == What you read
