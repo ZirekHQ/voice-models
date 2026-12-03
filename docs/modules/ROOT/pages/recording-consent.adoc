@@ -1,11 +1,6 @@
 = Recording consent
 :repo: https://github.com/ZirekHQ/voice-models
 
-// DRAFT for Ali. Replaces the "Recording terms" list in record-your-voice.adoc,
-// which today says CC0. Lines in [brackets] are decisions for Ali.
-// Have a lawyer read it before the first recording: voices are personal data
-// (GDPR / UK GDPR), and a licence once given cannot be taken back.
-
 Version 1.0
 
 This is the agreement between you, a volunteer who records your voice, and Zirek ("we", the maintainers of the https://github.com/ZirekHQ[ZirekHQ] projects).
@@ -70,7 +65,9 @@ Audio stays in a private Drive folder until it goes into a training run; once a 
 To have the data we hold deleted, comment on your opening issue.
 We cannot delete copies that others made of published audio or models.
 Do not add contact details.
-[Add the controller's contact and retention period once a contact address exists, see voice-models#5.]
+For questions about your data, or to ask privately for its deletion, email privacy@hominux.com.
+We keep your audio until you ask us to delete it or the project ends.
+We keep the record of your agreement for as long as your Recordings, or models trained on them, are in use under it.
 
 == 7. Credit
 
