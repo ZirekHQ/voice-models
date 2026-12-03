@@ -63,8 +63,10 @@ Your opening issue is public: anyone can see your GitHub account, language, cred
 Only the maintainers can see your stored audio.
 Audio stays in a private Drive folder until it goes into a training run; once a voice is published, the audio it was trained on may be published too under CC BY-NC 4.0.
 To have the data we hold deleted, comment on your opening issue.
+Do not add contact details to that comment.
+Before your audio goes into a training run, we delete your audio and your name or pseudonym.
+After that point, we delete your name or pseudonym and any audio we have not published; published audio and released or licensed models stay.
 We cannot delete copies that others made of published audio or models.
-Do not add contact details.
 For questions about your data, or to ask privately for its deletion, email privacy@hominux.com.
 We keep your audio until you ask us to delete it or the project ends.
 We keep the record of your agreement for as long as your Recordings, or models trained on them, are in use under it.
