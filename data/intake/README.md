@@ -13,8 +13,8 @@ the folder except hidden files and `.txt` notes. It rejects:
 
 - anything but mono 48 kHz WAV, 16 or 24 bit, including folders
 - clipping, or a peak below -18 dBFS
-- under 0.3 s of silence before or after the speech; speech edges snap outward
-  to 10 ms frames, so silence is never overstated
+- under 0.3 s of silence before or after the speech; detected speech edges snap
+  outward to 10 ms frames, so rounding never adds silence
 - digital silence (10 ms or more of exact zeros)
 - silence quieter than -75 dBFS, a sign of a noise gate or processing
 - a noisy room (silence above -50 dBFS)
@@ -29,7 +29,8 @@ originals and the first pilot.
 The check does not hear the speech itself:
 
 - It cannot judge how a vowel onset sounds.
-- It misses a click within 0.15 s of the speech.
+- It misses a click within 0.15 s of the speech, or one linked to it by a chain
+  of sounds, each less than 0.15 s from the next.
 - It can miss gated silence that lasts less than about 1% of the recording.
 - It treats anything less than 25 dB above the room as silence, so a very soft
   first or last consonant counts as part of the silence around it.
