@@ -153,6 +153,23 @@ def test_asymmetric_speech_ending_mid_block_keeps_its_trailing_silence(tmp_path)
     assert problems(tmp_path, audio) == []
 
 
+@pytest.mark.parametrize("offset", [0.006, 0.02])
+def test_offset_during_speech_only_keeps_the_edge_silence(offset):
+    audio = take(floor_db=-74)
+    audio[RATE // 2 : -RATE // 2] += offset
+    assert c.speech_problems(audio, RATE) == []
+
+
+def test_constant_dc_offset_does_not_hide_a_click(tmp_path):
+    found = problems(tmp_path, click(take(lead=1.0), 0.4) + 0.05)
+    assert found == ["click or noise before speech"]
+
+
+def test_one_sided_knock_at_the_start_does_not_shift_the_offset(tmp_path):
+    found = problems(tmp_path, click(take(), 0.0, 0.01))
+    assert found == ["click or noise before speech"]
+
+
 @pytest.mark.parametrize("argv", [[], ["/nonexistent"]])
 def test_bad_argument_prints_usage(capsys, argv):
     assert c.main(argv) == 2

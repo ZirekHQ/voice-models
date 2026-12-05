@@ -71,9 +71,18 @@ def runs(loud: np.ndarray) -> list[tuple[int, int]]:
     return found
 
 
+def edge_offset(audio: np.ndarray, rate: int) -> float:
+    """Return the median of the first and last DC_BLOCK_S, which should be silent.
+
+    Unlike a mean, a short one-sided knock there barely moves it.
+    """
+    size = int(rate * DC_BLOCK_S)
+    return float(np.median(np.concatenate([audio[:size], audio[-size:]])))
+
+
 def sounds(audio: np.ndarray, rate: int) -> list[Sound]:
     threshold = max(noise_floor(audio, rate) + ABOVE_FLOOR_DB, QUIETEST_SOUND_DB)
-    loud = db(peaks(audio - audio.mean(), rate)) > threshold
+    loud = db(peaks(audio - edge_offset(audio, rate), rate)) > threshold
     return [Sound(a * FRAME_S, b * FRAME_S, int(loud[a:b].sum()) * FRAME_S)
             for a, b in runs(loud)]
 
