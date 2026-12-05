@@ -6,6 +6,7 @@ rejected or there is nothing to check, and 2 on bad usage.
 """
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 import soundfile as sf
@@ -19,10 +20,24 @@ MIN_SILENCE_S, ROOM_TONE_S, DIGITAL_S = 0.3, 10, 0.01
 PROVISIONAL_GATED_DB, PROVISIONAL_NOISY_DB = -75, -50
 ABOVE_FLOOR_DB, QUIETEST_SOUND_DB = 25, -60
 STOP_CLOSURE_JOIN_S, SHORTEST_SPEECH_S = 0.15, 0.1
+DC_BLOCK_S, ROUNDING_S = 0.1, 1e-9
+
+
+class Sound(NamedTuple):
+    start: float
+    end: float
+    sounding: float
 
 
 def db(values: np.ndarray) -> np.ndarray:
     return 20 * np.log10(values + 1e-12)
+
+
+def centred(audio: np.ndarray, rate: int) -> np.ndarray:
+    """Subtract each DC_BLOCK_S block's mean; the last block takes the remainder."""
+    size = int(rate * DC_BLOCK_S)
+    blocks = np.split(audio, range(size, len(audio) - size + 1, size))
+    return np.concatenate([block - block.mean() for block in blocks])
 
 
 def frames(audio: np.ndarray, rate: int) -> np.ndarray:
@@ -30,8 +45,14 @@ def frames(audio: np.ndarray, rate: int) -> np.ndarray:
     return audio[: len(audio) // size * size].reshape(-1, size)
 
 
+def peaks(audio: np.ndarray, rate: int) -> np.ndarray:
+    """Return each frame's largest absolute sample, counting a final partial frame."""
+    starts = np.arange(0, len(audio), int(rate * FRAME_S))
+    return np.maximum.reduceat(np.abs(audio), starts)
+
+
 def level_at(audio: np.ndarray, rate: int, percentile: int) -> float:
-    rms = np.sqrt((frames(audio - audio.mean(), rate) ** 2).mean(axis=1))
+    rms = np.sqrt((frames(centred(audio, rate), rate) ** 2).mean(axis=1))
     return float(np.percentile(db(rms), percentile))
 
 
@@ -50,10 +71,11 @@ def runs(loud: np.ndarray) -> list[tuple[int, int]]:
     return found
 
 
-def sounds(audio: np.ndarray, rate: int) -> list[tuple[float, float]]:
+def sounds(audio: np.ndarray, rate: int) -> list[Sound]:
     threshold = max(noise_floor(audio, rate) + ABOVE_FLOOR_DB, QUIETEST_SOUND_DB)
-    loud = db(np.abs(frames(audio - audio.mean(), rate)).max(axis=1)) > threshold
-    return [(a * FRAME_S, b * FRAME_S) for a, b in runs(loud)]
+    loud = db(peaks(audio - audio.mean(), rate)) > threshold
+    return [Sound(a * FRAME_S, b * FRAME_S, int(loud[a:b].sum()) * FRAME_S)
+            for a, b in runs(loud)]
 
 
 def format_problems(info) -> list[str]:
@@ -88,15 +110,16 @@ def level_problems(audio: np.ndarray) -> list[str]:
 def edge_problems(speech: tuple[float, float], length: float) -> list[str]:
     edges = [(speech[0], "before"), (length - speech[1], "after")]
     return [f"under {MIN_SILENCE_S} s of silence {side} speech"
-            for silence, side in edges if silence < MIN_SILENCE_S - FRAME_S / 2]
+            for silence, side in edges if silence < MIN_SILENCE_S - ROUNDING_S]
 
 
-def stray_problems(found, speech: tuple[float, float]) -> list[str]:
+def stray_problems(strays: list[Sound], speech: tuple[float, float]) -> list[str]:
     checks = [
-        (any(end <= speech[0] for _, end in found), "before"),
-        (any(start >= speech[1] for start, _ in found), "after"),
+        (any(s.end <= speech[0] for s in strays), "before speech"),
+        (any(speech[0] < s.start < speech[1] for s in strays), "in a pause"),
+        (any(s.start >= speech[1] for s in strays), "after speech"),
     ]
-    return [f"click or noise {side} speech" for failed, side in checks if failed]
+    return [f"click or noise {where}" for failed, where in checks if failed]
 
 
 def unheard_problems(audio: np.ndarray, rate: int) -> list[str]:
@@ -107,12 +130,13 @@ def unheard_problems(audio: np.ndarray, rate: int) -> list[str]:
 
 def speech_problems(audio: np.ndarray, rate: int) -> list[str]:
     found = sounds(audio, rate)
-    spoken = [(a, b) for a, b in found if b - a >= SHORTEST_SPEECH_S]
+    spoken = [s for s in found if s.sounding >= SHORTEST_SPEECH_S - ROUNDING_S]
     if not spoken:
         return unheard_problems(audio, rate)
-    speech = (spoken[0][0], spoken[-1][1])
+    speech = (spoken[0].start, spoken[-1].end)
+    strays = [s for s in found if s not in spoken]
     return [*level_problems(audio), *edge_problems(speech, len(audio) / rate),
-            *stray_problems(found, speech)]
+            *stray_problems(strays, speech)]
 
 
 def room_tone_problems(audio: np.ndarray, rate: int) -> list[str]:
@@ -129,6 +153,8 @@ def is_room_tone(path: Path) -> bool:
 
 
 def audio_problems(path: Path, info, audio: np.ndarray) -> list[str]:
+    if info.samplerate * FRAME_S < 1:
+        return format_problems(info)
     check = room_tone_problems if is_room_tone(path) else speech_problems
     found = [*format_problems(info), *silence_problems(audio, info.samplerate),
              *check(audio, info.samplerate)]

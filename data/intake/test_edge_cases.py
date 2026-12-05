@@ -95,6 +95,64 @@ def test_dc_offset_is_not_a_noisy_room(tmp_path):
     assert problems(tmp_path, take() + 0.01) == []
 
 
+def click(audio, at, seconds=20 / RATE):
+    start = int(at * RATE)
+    audio[start : start + int(seconds * RATE)] = 0.2
+    return audio
+
+
+def test_click_in_the_final_partial_frame_is_named(tmp_path):
+    audio = click(np.concatenate([take(), noise(0.005)]), 2.0025)
+    assert problems(tmp_path, audio) == ["click or noise after speech"]
+
+
+def test_speech_dc_offset_does_not_hide_gated_edges(tmp_path):
+    audio = take(floor_db=-100)
+    audio[RATE // 2 : -RATE // 2] += 0.002
+    assert "silence too quiet: gated or processed" in problems(tmp_path, audio)
+
+
+def test_mains_hum_still_counts_as_a_noisy_room(tmp_path):
+    hum = 0.007 * np.sin(2 * np.pi * 50 * np.arange(len(take())) / RATE)
+    assert "noisy room" in problems(tmp_path, take() + hum)
+
+
+def test_clicks_joined_by_silence_are_not_speech(tmp_path):
+    audio = click(click(take(lead=1.0), 0.40, 0.01), 0.52, 0.01)
+    assert problems(tmp_path, audio) == ["click or noise before speech"]
+
+
+def test_click_in_a_pause_is_named(tmp_path):
+    audio = take(speech=2.0)
+    audio[int(1.2 * RATE) : int(1.6 * RATE)] = noise(0.4)
+    assert problems(tmp_path, click(audio, 1.4)) == ["click or noise in a pause"]
+
+
+def test_unprocessably_low_rate_is_named_and_the_batch_reported(tmp_path, capsys):
+    save(batch(tmp_path), "kmr_00003.wav", noise(0.005), rate=50)
+    assert c.main([str(tmp_path)]) == 1
+    out = capsys.readouterr().out
+    assert "kmr_00003.wav: not 48000 Hz\n" in out
+    assert out.endswith("3 files checked, 1 rejected\n")
+
+
+def test_trailing_silence_just_under_the_limit_is_named(tmp_path):
+    found = problems(tmp_path, take(tail=0.2955))
+    assert found == ["under 0.3 s of silence after speech"]
+
+
+def test_silence_at_the_limit_passes(tmp_path):
+    assert problems(tmp_path, take(lead=0.3, tail=0.3)) == []
+
+
+def test_asymmetric_speech_ending_mid_block_keeps_its_trailing_silence(tmp_path):
+    audio = noise(1.69)
+    t = np.arange(int(0.88 * RATE)) / RATE
+    pulses = np.maximum(np.sin(2 * np.pi * 120 * t), 0) ** 8
+    audio[RATE // 2 : RATE // 2 + len(t)] += 0.5 * (pulses - pulses.mean())
+    assert problems(tmp_path, audio) == []
+
+
 @pytest.mark.parametrize("argv", [[], ["/nonexistent"]])
 def test_bad_argument_prints_usage(capsys, argv):
     assert c.main(argv) == 2
