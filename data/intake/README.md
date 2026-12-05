@@ -18,8 +18,8 @@ the folder except hidden files and `.txt` notes. It rejects:
 - silence quieter than -75 dBFS, a sign of a noise gate or processing
 - a noisy room (silence above -50 dBFS)
 - a click, breath or other sound under 0.1 s, more than 0.15 s from the speech
-- room tone files (`room_*.wav`) that are clipped, shorter than 10 s or mostly
-  noisy
+- room tone files (`room_*.wav`) that are clipped, shorter than 10 s or above
+  -50 dBFS for more than 5% of the time
 
 The -75 and -50 dBFS limits are provisional. Calibrate them on untouched
 originals and the first pilot.

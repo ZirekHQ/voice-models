@@ -1,7 +1,8 @@
 """Check a batch of new recordings before they are used.
 
 Usage: check_recordings.py <batch dir>
-Prints one line per problem and exits 1 if anything is rejected.
+Prints one line per problem. Exits 0 if the batch passes, 1 if anything is
+rejected or there is nothing to check, and 2 on bad usage.
 """
 import sys
 from pathlib import Path
@@ -135,7 +136,10 @@ def audio_problems(path: Path, info, audio: np.ndarray) -> list[str]:
 
 
 def check_file(path: Path) -> list[str]:
-    """Return every problem with one recording; an empty list means it passes."""
+    """Return the problems with one recording; an empty list means it passes.
+
+    A file that is not a readable WAV gets that one problem and no audio checks.
+    """
     if path.is_dir():
         return ["unexpected folder"]
     if path.suffix.lower() != ".wav":
