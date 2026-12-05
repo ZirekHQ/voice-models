@@ -13,14 +13,11 @@ RATE, SUBTYPES = 48000, {"PCM_16", "PCM_24"}
 CONTAINERS = {"WAV", "WAVEX", "RF64"}
 USAGE = "usage: check_recordings.py <batch dir>"
 FRAME_S, CLIP, LOW_PEAK_DB = 0.01, 0.999, -18
-# Low enough to find silence in a take that is almost all speech.
-FLOOR_PERCENTILE, LOUDEST_ROOM_PERCENTILE = 1, 95
+SPARSE_SILENCE_PERCENTILE, LOUDEST_ROOM_PERCENTILE = 1, 95
 MIN_SILENCE_S, ROOM_TONE_S, DIGITAL_S = 0.3, 10, 0.01
-# Provisional: calibrate on untouched originals and the first pilot.
-GATED_DB, NOISY_DB = -75, -50
+PROVISIONAL_GATED_DB, PROVISIONAL_NOISY_DB = -75, -50
 ABOVE_FLOOR_DB, QUIETEST_SOUND_DB = 25, -60
-# JOIN_S spans a stop closure; a lone sound shorter than SPEECH_S counts as noise.
-JOIN_S, SPEECH_S = 0.15, 0.1
+STOP_CLOSURE_JOIN_S, SHORTEST_SPEECH_S = 0.15, 0.1
 
 
 def db(values: np.ndarray) -> np.ndarray:
@@ -38,14 +35,14 @@ def level_at(audio: np.ndarray, rate: int, percentile: int) -> float:
 
 
 def noise_floor(audio: np.ndarray, rate: int) -> float:
-    return level_at(audio, rate, FLOOR_PERCENTILE)
+    return level_at(audio, rate, SPARSE_SILENCE_PERCENTILE)
 
 
 def runs(loud: np.ndarray) -> list[tuple[int, int]]:
-    """Return spans of loud frames, joining those less than JOIN_S apart."""
+    """Return spans of loud frames, joining those less than STOP_CLOSURE_JOIN_S apart."""
     found: list[tuple[int, int]] = []
     for i in np.flatnonzero(loud):
-        if found and i - found[-1][1] < JOIN_S / FRAME_S:
+        if found and i - found[-1][1] < STOP_CLOSURE_JOIN_S / FRAME_S:
             found[-1] = (found[-1][0], int(i) + 1)
         else:
             found.append((int(i), int(i) + 1))
@@ -72,8 +69,8 @@ def silence_problems(audio: np.ndarray, rate: int) -> list[str]:
     floor = noise_floor(audio, rate)
     checks = [
         (bool((zeros >= int(rate * DIGITAL_S)).any()), "digital silence"),
-        (floor < GATED_DB, "silence too quiet: gated or processed"),
-        (floor > NOISY_DB, "noisy room"),
+        (floor < PROVISIONAL_GATED_DB, "silence too quiet: gated or processed"),
+        (floor > PROVISIONAL_NOISY_DB, "noisy room"),
     ]
     return [problem for failed, problem in checks if failed]
 
@@ -102,14 +99,14 @@ def stray_problems(found, speech: tuple[float, float]) -> list[str]:
 
 
 def unheard_problems(audio: np.ndarray, rate: int) -> list[str]:
-    if noise_floor(audio, rate) > NOISY_DB:
+    if noise_floor(audio, rate) > PROVISIONAL_NOISY_DB:
         return [*clip_problems(audio), "no silence to tell speech from the room"]
     return ["no speech"]
 
 
 def speech_problems(audio: np.ndarray, rate: int) -> list[str]:
     found = sounds(audio, rate)
-    spoken = [(a, b) for a, b in found if b - a >= SPEECH_S]
+    spoken = [(a, b) for a, b in found if b - a >= SHORTEST_SPEECH_S]
     if not spoken:
         return unheard_problems(audio, rate)
     speech = (spoken[0][0], spoken[-1][1])
@@ -120,7 +117,8 @@ def speech_problems(audio: np.ndarray, rate: int) -> list[str]:
 def room_tone_problems(audio: np.ndarray, rate: int) -> list[str]:
     checks = [
         (len(audio) / rate < ROOM_TONE_S, f"room tone under {ROOM_TONE_S} s"),
-        (level_at(audio, rate, LOUDEST_ROOM_PERCENTILE) > NOISY_DB, "noisy room"),
+        (level_at(audio, rate, LOUDEST_ROOM_PERCENTILE) > PROVISIONAL_NOISY_DB,
+         "noisy room"),
     ]
     return [*clip_problems(audio), *(problem for failed, problem in checks if failed)]
 
