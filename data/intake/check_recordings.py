@@ -15,7 +15,7 @@ RATE, SUBTYPES = 48000, {"PCM_16", "PCM_24"}
 CONTAINERS = {"WAV", "WAVEX", "RF64"}
 USAGE = "usage: check_recordings.py <batch dir>"
 FRAME_S, CLIP, LOW_PEAK_DB = 0.01, 0.999, -18
-SPARSE_SILENCE_PERCENTILE, LOUDEST_ROOM_PERCENTILE = 1, 95
+SPARSE_SILENCE_PERCENTILE, TYPICAL_PERCENTILE, LOUD_ROOM_SHARE = 1, 50, 0.05
 MIN_SILENCE_S, ROOM_TONE_S, DIGITAL_S = 0.3, 10, 0.01
 PROVISIONAL_GATED_DB, PROVISIONAL_NOISY_DB = -75, -50
 ABOVE_FLOOR_DB, QUIETEST_SOUND_DB = 25, -60
@@ -51,9 +51,12 @@ def peaks(audio: np.ndarray, rate: int) -> np.ndarray:
     return np.maximum.reduceat(np.abs(audio), starts)
 
 
+def frame_levels(audio: np.ndarray, rate: int) -> np.ndarray:
+    return db(np.sqrt((frames(centred(audio, rate), rate) ** 2).mean(axis=1)))
+
+
 def level_at(audio: np.ndarray, rate: int, percentile: int) -> float:
-    rms = np.sqrt((frames(centred(audio, rate), rate) ** 2).mean(axis=1))
-    return float(np.percentile(db(rms), percentile))
+    return float(np.percentile(frame_levels(audio, rate), percentile))
 
 
 def noise_floor(audio: np.ndarray, rate: int) -> float:
@@ -131,6 +134,15 @@ def stray_problems(strays: list[Sound], speech: tuple[float, float]) -> list[str
     return [f"click or noise {where}" for failed, where in checks if failed]
 
 
+def noisy_edge_problems(audio: np.ndarray, rate: int,
+                        speech: tuple[float, float]) -> list[str]:
+    start, end = (round(second * rate) for second in speech)
+    sides = [side for side in (audio[:start], audio[end:]) if len(side) >= rate * FRAME_S]
+    noisy = any(level_at(side, rate, TYPICAL_PERCENTILE) > PROVISIONAL_NOISY_DB
+                for side in sides)
+    return ["noisy room"] if noisy else []
+
+
 def unheard_problems(audio: np.ndarray, rate: int) -> list[str]:
     if noise_floor(audio, rate) > PROVISIONAL_NOISY_DB:
         return [*clip_problems(audio), "no silence to tell speech from the room"]
@@ -145,14 +157,14 @@ def speech_problems(audio: np.ndarray, rate: int) -> list[str]:
     speech = (spoken[0].start, spoken[-1].end)
     strays = [s for s in found if s not in spoken]
     return [*level_problems(audio), *edge_problems(speech, len(audio) / rate),
-            *stray_problems(strays, speech)]
+            *stray_problems(strays, speech), *noisy_edge_problems(audio, rate, speech)]
 
 
 def room_tone_problems(audio: np.ndarray, rate: int) -> list[str]:
+    loud_share = (frame_levels(audio, rate) > PROVISIONAL_NOISY_DB).mean()
     checks = [
         (len(audio) / rate < ROOM_TONE_S, f"room tone under {ROOM_TONE_S} s"),
-        (level_at(audio, rate, LOUDEST_ROOM_PERCENTILE) > PROVISIONAL_NOISY_DB,
-         "noisy room"),
+        (loud_share > LOUD_ROOM_SHARE, "noisy room"),
     ]
     return [*clip_problems(audio), *(problem for failed, problem in checks if failed)]
 

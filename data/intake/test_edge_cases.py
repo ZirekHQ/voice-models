@@ -170,6 +170,25 @@ def test_one_sided_knock_at_the_start_does_not_shift_the_offset(tmp_path):
     assert found == ["click or noise before speech"]
 
 
+@pytest.mark.parametrize("side", [slice(None, RATE // 2), slice(-RATE // 2, None)])
+def test_one_noisy_stretch_of_silence_is_a_noisy_room(tmp_path, side):
+    audio = take(floor_db=-55)
+    audio[side] = noise(0.5, db=-45)
+    assert problems(tmp_path, audio) == ["noisy room"]
+
+
+def test_short_rustle_in_the_silence_is_not_a_noisy_room(tmp_path):
+    audio = take(floor_db=-55)
+    audio[-int(0.2 * RATE) :] = noise(0.2, db=-45)
+    assert problems(tmp_path, audio) == []
+
+
+@pytest.mark.parametrize("loud, expected", [(50, []), (51, ["noisy room"])])
+def test_room_tone_noise_limit_is_more_than_five_percent(loud, expected):
+    audio = np.concatenate([noise((1000 - loud) / 100, db=-51), noise(loud / 100, db=-20)])
+    assert c.room_tone_problems(audio, RATE) == expected
+
+
 @pytest.mark.parametrize("argv", [[], ["/nonexistent"]])
 def test_bad_argument_prints_usage(capsys, argv):
     assert c.main(argv) == 2

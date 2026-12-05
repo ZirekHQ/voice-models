@@ -17,7 +17,9 @@ the folder except hidden files and `.txt` notes. It rejects:
   outward to 10 ms frames, so rounding never adds silence
 - digital silence (10 ms or more of exact zeros)
 - silence quieter than -75 dBFS, a sign of a noise gate or processing
-- a noisy room (silence above -50 dBFS)
+- a noisy room: the quietest 1% of the recording, or the typical level of the
+  silence before or after the speech, above -50 dBFS (noise loud enough to count
+  as sound is reported as a click or short silence instead)
 - a click, breath or other sound with under 0.1 s of signal, counted in whole
   10 ms frames, more than 0.15 s from the speech, including one in a pause
 - room tone files (`room_*.wav`) that are clipped, shorter than 10 s or above
@@ -32,6 +34,8 @@ The check does not hear the speech itself:
 - It misses a click within 0.15 s of the speech, or one linked to it by a chain
   of sounds, each less than 0.15 s from the next.
 - It can miss gated silence that lasts less than about 1% of the recording.
+- It can report a noisy room when a soft breath or consonant fills more than
+  half of the silence before or after the speech.
 - It treats anything less than 25 dB above the room as silence, so a very soft
   first or last consonant counts as part of the silence around it.
 - A sound with 0.1 s or more of signal apart from the speech, such as a long
