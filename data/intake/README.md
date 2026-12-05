@@ -18,8 +18,8 @@ the folder except hidden files and `.txt` notes. It rejects:
 - digital silence (10 ms or more of exact zeros)
 - silence quieter than -75 dBFS, a sign of a noise gate or processing
 - a noisy room (silence above -50 dBFS)
-- a click, breath or other sound with under 0.1 s of signal, more than 0.15 s
-  from the speech, including one in a pause
+- a click, breath or other sound with under 0.1 s of signal, counted in whole
+  10 ms frames, more than 0.15 s from the speech, including one in a pause
 - room tone files (`room_*.wav`) that are clipped, shorter than 10 s or above
   -50 dBFS for more than 5% of the time
 
