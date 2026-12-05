@@ -14,6 +14,10 @@ sessions. Speakers follow the
 The text is CC0 1.0 (public domain); see
 [`recording-script/README.md`](recording-script/README.md).
 
+## Intake check
+
+[`intake/`](intake/) holds the check every new recording batch must pass.
+
 ## Manifests
 
 `manifests/` holds one file per dataset, mapping utterance ids to audio and
