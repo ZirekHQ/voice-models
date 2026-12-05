@@ -42,6 +42,8 @@ Each language has a script: a list of sentences split into batches of about one 
 * Record 48 kHz, 24-bit or 16-bit, mono WAV.
 * Set the input level so normal speech peaks around -12 to -6 dBFS and never clips.
 * Apply no processing: no noise reduction, compression, EQ, normalisation or reverb, in the app or afterwards. We clean up in one place.
+* Also turn off noise suppression, noise gates, automatic gain and "voice enhancement" in your operating system, microphone software or headset.
+* Send the files as your recorder saved them, with no fading, silencing or denoising. This applies to studios too.
 
 == How to read
 
@@ -50,6 +52,7 @@ Each language has a script: a list of sentences split into batches of about one 
 * Say every consonant fully, especially at the ends of words. Don't let sentence endings fade into a whisper.
 * Use your natural native pronunciation, including every sound distinction your language makes.
 * Leave about half a second of silence before and after each sentence.
+* Breathe in, start the recording, wait that half second, then speak. Don't touch the mouse, keyboard or desk close to the first or last word.
 * If you stumble, re-record the whole sentence. Don't correct yourself mid-sentence.
 * Read names, abbreviations and foreign words the way a news reader in your language would.
 
@@ -58,16 +61,19 @@ Each language has a script: a list of sentences split into batches of about one 
 * Record at most 1 to 1.5 hours of actual reading per day, in sessions of 30 to 45 minutes with breaks. A tired voice changes how you sound, and that hurts the model.
 * Record at the same time of day when you can. Keep water nearby, and avoid dairy and caffeine just before recording.
 * Start every session by reading the reference sentence for your language, which is listed under <<language-notes,Language notes>> or sent with your script. Save it as `ref_YYYY-MM-DD_N.wav`, where N counts that day's sessions (`_1`, `_2`), so two sessions on one day never overwrite each other. We use it to check that your voice and setup stay the same between sessions.
-* After batch 1, upload it and wait for feedback before continuing. Setup problems are cheap to fix at that point.
+* In every session, also record 10 seconds of the room with nobody speaking, and save it as `room_YYYY-MM-DD_N.wav`.
+* Begin with a pilot: the first 20 sentences of batch 1 that start with a vowel. Upload them with your reference and room files, and wait for feedback. A native speaker listens to how each sentence begins.
+* After the pilot, finish batch 1, upload it and wait for feedback again. Setup problems are cheap to fix at that point.
 
 == Recording app
 
-* Piper Recording Studio is the easiest option. It shows one sentence at a time, records it and saves it under its id. We load the batch files into it for you. Whichever app you use, upload mono WAV files in the format above. Check what your app saves, and tell us if it saves anything else; we check the format on your batch 1 before you continue.
-* Audacity also works if you export one file per sentence, named by id.
+* Use Audacity, or another app that saves uncompressed WAV without processing. Set it to 48 kHz mono, and export one WAV file per sentence, named by id, in 24-bit or 16-bit.
+* Don't record in a web browser, including Piper Recording Studio. Browser recording can apply noise suppression and automatic gain and save compressed audio, which can damage the start of words.
 
 == Handing in recordings
 
-Upload each batch to the shared Drive folder `ziman/recordings/<speaker name>/batch_XX/`, together with that batch's `skipped.txt` and your session reference files.
+Upload each batch to the shared Drive folder `ziman/recordings/<speaker name>/batch_XX/`, together with that batch's `skipped.txt`, your session reference files and your room files.
+We run an {repo}/tree/main/data/intake[intake check] on each upload and ask you to re-record anything it rejects.
 
 [#language-notes]
 == Language notes
