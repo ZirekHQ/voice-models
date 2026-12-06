@@ -18,8 +18,8 @@ the folder except hidden files and `.txt` notes. It rejects:
 - digital silence (10 ms or more of exact zeros)
 - silence quieter than -75 dBFS, a sign of a noise gate or processing
 - a noisy room: the quietest 1% of the recording, or the typical level of the
-  silence before or after the speech, above -50 dBFS (noise loud enough to count
-  as sound is reported as a click or short silence instead)
+  silence before or after the speech, above -50 dBFS (noise with 0.1 s or more
+  of signal counts as speech, not silence; see the limits below)
 - a click, breath or other sound with under 0.1 s of signal, counted in whole
   10 ms frames, more than 0.15 s from the speech, including one in a pause
 - room tone files (`room_*.wav`) that are clipped, shorter than 10 s or above
@@ -39,7 +39,9 @@ The check does not hear the speech itself:
 - It treats anything less than 25 dB above the room as silence, so a very soft
   first or last consonant counts as part of the silence around it.
 - A sound with 0.1 s or more of signal apart from the speech, such as a long
-  breath, counts as speech. Signal means anything 25 dB or more above the room.
+  breath or a loud noise, counts as speech. The 0.3 s of silence is then
+  measured from the first and last such sound, so the file can pass. Signal
+  means anything 25 dB or more above the room.
 - It can reject a very short word with a stop closure, or one standing alone
   between pauses.
 
