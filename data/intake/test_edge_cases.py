@@ -32,10 +32,16 @@ def test_any_other_file_in_a_batch_is_rejected(tmp_path, capsys, name):
     assert f"{name}: not a WAV file\n" in capsys.readouterr().out
 
 
-def test_folder_inside_a_batch_is_rejected(tmp_path, capsys):
-    (batch(tmp_path) / "extra").mkdir()
+@pytest.mark.parametrize("name", ["extra", "extra.txt"])
+def test_folder_inside_a_batch_is_rejected(tmp_path, capsys, name):
+    (batch(tmp_path) / name).mkdir()
     assert c.main([str(tmp_path)]) == 1
-    assert "extra: unexpected folder\n" in capsys.readouterr().out
+    assert f"{name}: unexpected folder\n" in capsys.readouterr().out
+
+
+def test_text_notes_are_ignored(tmp_path):
+    (batch(tmp_path) / "notes.TXT").write_text("slate 3 had a cough")
+    assert c.main([str(tmp_path)]) == 0
 
 
 def test_hidden_files_are_ignored(tmp_path):

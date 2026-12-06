@@ -206,7 +206,11 @@ def check_file(path: Path) -> list[str]:
 def batch_entries(folder: Path) -> list[Path]:
     """Return everything in a batch except hidden files and text notes."""
     return sorted(p for p in folder.iterdir()
-                  if not p.name.startswith(".") and p.suffix.lower() != ".txt")
+                  if not p.name.startswith(".") and not is_note(p))
+
+
+def is_note(path: Path) -> bool:
+    return path.suffix.lower() == ".txt" and path.is_file()
 
 
 def batch_problems(files: list[Path]) -> list[str]:
