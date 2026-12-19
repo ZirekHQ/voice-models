@@ -12,6 +12,7 @@ Other candidates to evaluate against the same data and `eval/` benchmark:
 Matcha-TTS, MMS-TTS (Meta, has a `kmr` checkpoint), StyleTTS2, F5-TTS. An
 engine earns a folder here once there is a training recipe for it.
 
-All engines share the text front end question: Kurmanji phonemes come from
-`espeak-ng`'s `ku` voice unless an engine needs its own G2P. Record the choice
-in the engine's README.
+Today's Piper voice uses eSpeak `ku`. The target text front end for all engines
+is eDeng's Kurmanji pack, `edeng-kmr` (GPL until the clean pack replaces it). A
+voice moves to it only when it is trained on that sound set. Record the sound set (eDeng `inventory_version`, or
+eSpeak `ku`) in the voice's model card.

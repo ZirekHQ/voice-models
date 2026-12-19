@@ -6,7 +6,7 @@ phoneme front end.
 
 Open questions to settle before training, record answers here:
 
-- G2P: `espeak-ng` `ku` voice or a dedicated Kurmanji G2P.
+- G2P candidate: eDeng's `edeng-kmr`; which `inventory_version` to train on.
 - Base checkpoint and training code to fine-tune from.
 - Export path for on-device use (ONNX) and its latency in `eval/`.
 
